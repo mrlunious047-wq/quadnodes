@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quad Nodes — Premium Game Hosting</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+:root{
+  --bg:#06080c;
+  --bg2:#090c12;
+  --card:#0c1018;
+  --card2:#101520;
+  --g:#00e676;
+  --g2:#39ff88;
+  --g3:#00ff94;
+  --gdim:rgba(0,230,118,0.09);
+  --gdim2:rgba(0,230,118,0.15);
+  --gglow:rgba(0,230,118,0.3);
+  --b1:rgba(0,230,118,0.08);
+  --b2:rgba(0,230,118,0.2);
+  --b3:rgba(255,255,255,0.05);
+  --b4:rgba(255,255,255,0.08);
+  --t1:#eef2f7;
+  --t2:#7a8899;
+  --t3:#3a4455;
+  --font:'Outfit',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+
+body{font-family:var(--font);background:var(--bg);color:var(--t1);overflow-x:hidden}
+
+/* GRID */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,230,118,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,230,118,0.025) 1px,transparent 1px);
+  background-size:64px 64px;
+  pointer-events:none;z-index:0;
+}
+
+/* NOISE OVERLAY */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.4;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;
+  background:rgba(6,8,12,0.7);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--b1);
+  transition:all 0.3s;
+}
+nav.scrolled{background:rgba(6,8,12,0.95);border-bottom-color:var(--b2);}
+
+.logo{
+  display:flex;align-items:center;gap:11px;text-decoration:none;
+  font-weight:800;font-size:1.15rem;color:var(--t1);letter-spacing:-0.02em;
+}
+.logo-ico{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,#00e676,#00b84a);
+  box-shadow:0 0 20px rgba(0,230,118,0.55),0 0 0 1px rgba(0,230,118,0.2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.logo-ico svg{width:18px;height:18px;fill:#040f06;}
+
+.nav-links{display:flex;align-items:center;gap:28px;list-style:none;}
+.nav-links a{
+  text-decoration:none;font-size:0.875rem;font-weight:500;
+  color:var(--t2);transition:color 0.2s;letter-spacing:0.01em;
+}
+.nav-links a:hover{color:var(--g);}
+.nav-cta{
+  padding:9px 22px;border-radius:8px;font-size:0.875rem;font-weight:700 !important;
+  background:var(--g) !important;color:#040f06 !important;
+  box-shadow:0 0 22px rgba(0,230,118,0.4);
+  transition:box-shadow 0.2s,transform 0.2s !important;
+  letter-spacing:0.01em;
+}
+.nav-cta:hover{box-shadow:0 0 38px rgba(0,230,118,0.65) !important;transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:130px 6% 90px;
+}
+
+.hero-orb{
+  position:absolute;width:800px;height:800px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,230,118,0.1) 0%,rgba(0,180,80,0.04) 40%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-52%);
+  pointer-events:none;
+  animation:orbPulse 6s ease-in-out infinite;
+}
+@keyframes orbPulse{
+  0%,100%{transform:translate(-50%,-52%) scale(1);opacity:0.7;}
+  50%{transform:translate(-50%,-52%) scale(1.1);opacity:1;}
+}
+
+.hero-ring{
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  border:1px solid rgba(0,230,118,0.07);
+  top:50%;left:50%;transform:translate(-50%,-52%);
+  pointer-events:none;
+  animation:ringExpand 6s ease-in-out infinite;
+}
+.hero-ring2{
+  position:absolute;width:680px;height:680px;border-radius:50%;
+  border:1px solid rgba(0,230,118,0.04);
+  top:50%;left:50%;transform:translate(-50%,-52%);
+  pointer-events:none;
+  animation:ringExpand 6s 1s ease-in-out infinite;
+}
+@keyframes ringExpand{
+  0%,100%{opacity:0.5;transform:translate(-50%,-52%) scale(0.97);}
+  50%{opacity:1;transform:translate(-50%,-52%) scale(1.03);}
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 15px;border-radius:100px;
+  border:1px solid var(--b2);background:var(--gdim);
+  font-size:0.72rem;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--g);
+  margin-bottom:28px;
+  animation:heroFade 0.6s ease both;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--g);box-shadow:0 0 10px var(--g);
+  animation:liveBlink 1.8s ease-in-out infinite;
+}
+@keyframes liveBlink{0%,100%{opacity:1;box-shadow:0 0 10px var(--g);}50%{opacity:0.3;box-shadow:0 0 4px var(--g);}}
+
+.hero h1{
+  font-size:clamp(3rem,7vw,6rem);font-weight:900;
+  line-height:0.95;letter-spacing:-0.04em;
+  color:#fff;margin-bottom:22px;
+  animation:heroFade 0.7s 0.08s ease both;
+}
+.hero h1 .gline{
+  display:block;
+  background:linear-gradient(100deg,var(--g) 0%,var(--g2) 50%,var(--g3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(0,230,118,0.4));
+}
+
+.hero-p{
+  font-size:1.05rem;color:var(--t2);max-width:480px;
+  line-height:1.8;margin-bottom:44px;font-weight:400;
+  animation:heroFade 0.8s 0.16s ease both;
+}
+
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:heroFade 0.9s 0.24s ease both;}
+
+.btn-prim{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:14px 30px;border-radius:10px;
+  font-size:0.95rem;font-weight:700;text-decoration:none;
+  background:var(--g);color:#040f06;
+  box-shadow:0 0 30px rgba(0,230,118,0.4),0 4px 20px rgba(0,0,0,0.3);
+  transition:box-shadow 0.25s,transform 0.2s;letter-spacing:0.01em;
+}
+.btn-prim:hover{box-shadow:0 0 50px rgba(0,230,118,0.6),0 4px 24px rgba(0,0,0,0.4);transform:translateY(-2px);}
+
+.btn-sec{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:14px 30px;border-radius:10px;
+  font-size:0.95rem;font-weight:600;text-decoration:none;
+  border:1.5px solid var(--b2);color:var(--t1);
+  background:rgba(255,255,255,0.02);
+  transition:border-color 0.2s,background 0.2s,transform 0.2s;
+}
+.btn-sec:hover{border-color:var(--g);background:var(--gdim);transform:translateY(-2px);}
+
+@keyframes heroFade{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+
+/* STATS */
+.stats-wrap{position:relative;z-index:1;display:flex;justify-content:center;padding:0 5% 100px;}
+.stats-box{
+  display:flex;
+  background:var(--card);
+  border:1px solid var(--b1);
+  border-radius:16px;overflow:hidden;
+  width:100%;max-width:860px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+.st{flex:1;padding:30px 20px;text-align:center;border-right:1px solid var(--b3);}
+.st:last-child{border-right:none;}
+.st-n{
+  font-family:var(--mono);font-size:2.1rem;font-weight:700;
+  color:var(--g);line-height:1;margin-bottom:8px;
+  text-shadow:0 0 24px rgba(0,230,118,0.5);
+}
+.st-l{font-size:0.72rem;color:var(--t3);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;}
+
+/* LINE */
+.hline{position:relative;z-index:1;height:1px;margin:0 5%;background:linear-gradient(90deg,transparent,var(--b2),transparent);}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:90px 5%;}
+
+.s-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:0.72rem;font-weight:700;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--g);margin-bottom:14px;
+}
+.s-tag::before{content:'';width:20px;height:1.5px;background:var(--g);display:inline-block;border-radius:2px;}
+
+.s-h{
+  font-size:clamp(2rem,3.8vw,3rem);font-weight:900;
+  letter-spacing:-0.03em;color:#fff;line-height:1.05;margin-bottom:14px;
+}
+.s-p{font-size:0.95rem;color:var(--t2);line-height:1.75;max-width:460px;}
+
+/* FEATURES */
+.feat-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:54px;}
+
+.fc{
+  background:var(--card);border:1px solid var(--b3);border-radius:14px;padding:26px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s;
+  cursor:default;
+}
+.fc::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,230,118,0.04),transparent 60%);
+  opacity:0;transition:opacity 0.3s;
+}
+.fc::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.fc:hover{border-color:var(--b2);transform:translateY(-4px);box-shadow:0 12px 50px rgba(0,0,0,0.5),0 0 30px rgba(0,230,118,0.08);}
+.fc:hover::before,.fc:hover::after{opacity:1;}
+
+.fc-i{
+  width:46px;height:46px;border-radius:11px;
+  background:var(--gdim);border:1px solid var(--b2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.25rem;margin-bottom:18px;
+  box-shadow:0 0 20px rgba(0,230,118,0.08);
+}
+.fc h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-0.01em;}
+.fc p{font-size:0.875rem;color:var(--t2);line-height:1.65;}
+
+/* PRICING */
+#pricing{text-align:center;}
+
+.currency-toggle{
+  display:inline-flex;align-items:center;gap:0;
+  background:var(--card);border:1px solid var(--b2);border-radius:10px;
+  padding:4px;margin-bottom:52px;
+}
+.cur-btn{
+  padding:8px 22px;border-radius:7px;font-size:0.85rem;font-weight:600;
+  border:none;cursor:pointer;transition:all 0.2s;
+  background:transparent;color:var(--t2);font-family:var(--font);
+}
+.cur-btn.active{background:var(--g);color:#040f06;box-shadow:0 0 16px rgba(0,230,118,0.35);}
+
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;margin-top:0;
+  max-width:1300px;margin-left:auto;margin-right:auto;
+}
+
+@media(max-width:1100px){.plans-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.plans-grid{grid-template-columns:1fr;}}
+
+.plan{
+  background:var(--card);border:1px solid var(--b3);
+  border-radius:16px;padding:26px 22px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.35s,box-shadow 0.3s;
+  text-align:left;
+}
+.plan::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--plan-color,var(--g)),transparent);
+  opacity:0.6;
+}
+.plan:hover{
+  border-color:rgba(var(--plan-rgb,0,230,118),0.3);
+  transform:translateY(-5px);
+  box-shadow:0 16px 60px rgba(0,0,0,0.6),0 0 40px rgba(var(--plan-rgb,0,230,118),0.1);
+}
+.plan.featured{
+  border-color:var(--b2);
+  background:var(--card2);
+  box-shadow:0 0 50px rgba(0,230,118,0.12);
+}
+
+.hot-badge{
+  position:absolute;top:14px;right:14px;
+  background:var(--g);color:#040f06;
+  font-size:0.62rem;font-weight:800;letter-spacing:0.1em;
+  text-transform:uppercase;padding:3px 10px;border-radius:6px;
+  box-shadow:0 0 14px rgba(0,230,118,0.5);
+}
+
+/* plan color variables */
+.plan.dirt{--plan-color:#8B6914;--plan-rgb:139,105,20;}
+.plan.stone{--plan-color:#9ca3af;--plan-rgb:156,163,175;}
+.plan.iron{--plan-color:#cbd5e1;--plan-rgb:203,213,225;}
+.plan.redstone{--plan-color:#ef4444;--plan-rgb:239,68,68;}
+.plan.gold{--plan-color:#f59e0b;--plan-rgb:245,158,11;}
+.plan.emerald{--plan-color:#10b981;--plan-rgb:16,185,129;}
+.plan.netherite{--plan-color:#a855f7;--plan-rgb:168,85,247;}
+
+.plan-emoji{font-size:1.8rem;margin-bottom:14px;display:block;}
+.plan-name{font-size:0.7rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--plan-color,var(--g));margin-bottom:10px;}
+.plan-price{
+  font-family:var(--mono);font-size:2.4rem;font-weight:700;
+  color:#fff;line-height:1;letter-spacing:-0.03em;margin-bottom:4px;
+}
+.plan-price .cur{font-size:1.1rem;font-weight:500;vertical-align:top;margin-top:6px;display:inline-block;color:var(--t2);}
+.plan-price .per{font-size:0.8rem;font-weight:500;color:var(--t2);font-family:var(--font);}
+.plan-alt{font-family:var(--mono);font-size:0.72rem;color:var(--t3);margin-bottom:18px;}
+
+.plan-div{height:1px;background:var(--b3);margin:18px 0;}
+
+.plan-specs{display:flex;flex-direction:column;gap:9px;margin-bottom:22px;}
+.spec{display:flex;align-items:center;gap:9px;font-size:0.83rem;color:var(--t2);}
+.spec-dot{width:5px;height:5px;border-radius:50%;background:var(--plan-color,var(--g));flex-shrink:0;box-shadow:0 0 6px var(--plan-color,var(--g));}
+
+.plan-btn{
+  display:block;text-align:center;padding:11px;border-radius:9px;
+  font-size:0.875rem;font-weight:700;text-decoration:none;
+  transition:all 0.2s;letter-spacing:0.01em;font-family:var(--font);
+  cursor:pointer;border:none;width:100%;
+}
+.plan-btn.fill{
+  background:var(--g);color:#040f06;
+  box-shadow:0 0 22px rgba(0,230,118,0.35);
+}
+.plan-btn.fill:hover{box-shadow:0 0 38px rgba(0,230,118,0.6);transform:translateY(-1px);}
+.plan-btn.outline{border:1.5px solid var(--b2);color:var(--t1);background:transparent;}
+.plan-btn.outline:hover{background:var(--gdim);border-color:var(--g);}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--card2);border:1px solid var(--b2);border-radius:20px;
+  padding:40px 36px;text-align:center;max-width:440px;width:90%;
+  transform:translateY(20px) scale(0.96);transition:transform 0.3s;
+  box-shadow:0 0 80px rgba(0,230,118,0.15),0 24px 80px rgba(0,0,0,0.7);
+}
+.modal-overlay.show .modal{transform:none;}
+.modal-ico{font-size:3rem;margin-bottom:20px;display:block;}
+.modal h3{font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:10px;letter-spacing:-0.02em;}
+.modal p{font-size:0.95rem;color:var(--t2);line-height:1.7;margin-bottom:28px;}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:var(--b3);border:none;color:var(--t2);
+  width:30px;height:30px;border-radius:50%;cursor:pointer;
+  font-size:1rem;display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;font-family:var(--font);
+}
+.modal-close:hover{background:var(--b2);}
+.modal{position:relative;}
+
+/* WHY */
+.why-g{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:54px;}
+.why-rows{display:flex;flex-direction:column;gap:12px;}
+.wr{
+  display:flex;gap:16px;align-items:flex-start;
+  padding:18px 20px;background:var(--card);border:1px solid var(--b3);border-radius:12px;
+  transition:border-color 0.3s,transform 0.2s,box-shadow 0.3s;
+}
+.wr:hover{border-color:var(--b2);transform:translateX(4px);box-shadow:0 0 20px rgba(0,230,118,0.06);}
+.wn{font-family:var(--mono);font-size:0.68rem;font-weight:700;color:var(--g);letter-spacing:0.1em;flex-shrink:0;padding-top:2px;}
+.wr h4{font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:4px;}
+.wr p{font-size:0.83rem;color:var(--t2);line-height:1.6;}
+
+.scard{
+  background:var(--card);border:1px solid var(--b2);border-radius:18px;padding:28px;
+  box-shadow:0 0 50px rgba(0,230,118,0.08);
+}
+.utime{text-align:center;padding:18px 0 14px;}
+.ubig{
+  font-family:var(--mono);font-size:4.5rem;font-weight:700;
+  color:var(--g);line-height:1;display:block;
+  text-shadow:0 0 40px rgba(0,230,118,0.6);
+}
+.ulbl{font-size:0.7rem;color:var(--t3);font-weight:700;letter-spacing:0.12em;text-transform:uppercase;margin-top:8px;display:block;}
+.bars{display:flex;gap:3px;height:38px;align-items:flex-end;margin-bottom:20px;}
+.bar{flex:1;border-radius:3px 3px 0 0;opacity:0.7;animation:barGrow 1s ease both;}
+@keyframes barGrow{from{transform:scaleY(0);transform-origin:bottom;}to{transform:scaleY(1);transform-origin:bottom;}}
+.nrow{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 14px;background:var(--bg2);border:1px solid var(--b1);
+  border-radius:9px;margin-bottom:8px;
+}
+.nrow:last-child{margin-bottom:0;}
+.nname{font-size:0.83rem;color:var(--t2);font-weight:500;}
+.nstat{display:flex;align-items:center;gap:6px;font-size:0.77rem;font-weight:700;color:var(--g);}
+.gdot{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:liveBlink 2s ease-in-out infinite;}
+
+/* DISCORD */
+.dsec{
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(88,101,242,0.08) 0%,transparent 60%);
+  border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);
+}
+.dico{
+  width:64px;height:64px;border-radius:16px;background:#5865F2;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 22px;font-size:1.7rem;
+  box-shadow:0 0 36px rgba(88,101,242,0.5),0 0 0 1px rgba(88,101,242,0.3);
+}
+.dsec h2{font-size:2.4rem;font-weight:900;color:#fff;margin-bottom:10px;letter-spacing:-0.03em;}
+.dsec p{font-size:0.98rem;color:var(--t2);margin-bottom:30px;line-height:1.7;}
+.btn-disc{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 34px;background:#5865F2;color:#fff;
+  text-decoration:none;border-radius:10px;font-weight:700;font-size:0.9rem;
+  box-shadow:0 0 28px rgba(88,101,242,0.45);transition:box-shadow 0.2s,transform 0.2s;
+}
+.btn-disc:hover{box-shadow:0 0 48px rgba(88,101,242,0.7);transform:translateY(-2px);}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:1;padding:38px 5%;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--b1);flex-wrap:wrap;gap:18px;
+}
+.flogo{font-size:1.05rem;font-weight:800;color:var(--t1);letter-spacing:-0.02em;}
+.flinks{display:flex;gap:22px;list-style:none;}
+.flinks a{font-size:0.82rem;color:var(--t3);text-decoration:none;transition:color 0.2s;}
+.flinks a:hover{color:var(--g);}
+.fcopy{font-size:0.78rem;color:var(--t3);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.in{opacity:1;transform:none;}
+.reveal-l{opacity:0;transform:translateX(-24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal-l.in{opacity:1;transform:none;}
+.reveal-r{opacity:0;transform:translateX(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal-r.in{opacity:1;transform:none;}
+
+/* stagger children */
+.stagger > *{opacity:0;transform:translateY(28px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.stagger.in > *:nth-child(1){opacity:1;transform:none;transition-delay:0.05s;}
+.stagger.in > *:nth-child(2){opacity:1;transform:none;transition-delay:0.12s;}
+.stagger.in > *:nth-child(3){opacity:1;transform:none;transition-delay:0.19s;}
+.stagger.in > *:nth-child(4){opacity:1;transform:none;transition-delay:0.26s;}
+.stagger.in > *:nth-child(5){opacity:1;transform:none;transition-delay:0.33s;}
+.stagger.in > *:nth-child(6){opacity:1;transform:none;transition-delay:0.40s;}
+.stagger.in > *:nth-child(7){opacity:1;transform:none;transition-delay:0.47s;}
+
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .stats-box{flex-wrap:wrap;}
+  .st{flex:1 1 45%;border-right:none;border-bottom:1px solid var(--b3);}
+  .why-g{grid-template-columns:1fr;gap:36px;}
+  footer{flex-direction:column;text-align:center;}
+  .flinks{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <span class="modal-ico">🎟️</span>
+    <h3>Order via Discord</h3>
+    <p>To get started with your plan, join our Discord server and open a ticket. Our team will help you set everything up fast.</p>
+    <a href="https://discord.gg/Z93Ve6Gyhb" class="btn-disc" target="_blank" style="display:inline-flex;margin-bottom:12px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+      Join & Create Ticket
+    </a>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">
+    <div class="logo-ico">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+    </div>
+    Quad Nodes
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Plans</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="https://discord.gg/Z93Ve6Gyhb" target="_blank">Discord</a></li>
+    <li><a href="#pricing" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring2"></div>
+  <div class="badge"><span class="live-dot"></span>Now Live — Premium Game Hosting</div>
+  <h1>
+    Power Your Server.<br>
+    <span class="gline">Dominate the Game.</span>
+  </h1>
+  <p class="hero-p">Ultra-fast Minecraft hosting with enterprise hardware, instant setup, and prices that won't break the bank.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-prim">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      View Plans
+    </a>
+    <a href="https://discord.gg/Z93Ve6Gyhb" target="_blank" class="btn-sec">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+      Join Discord
+    </a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-wrap">
+  <div class="stats-box reveal">
+    <div class="st"><div class="st-n">99.9%</div><div class="st-l">Uptime SLA</div></div>
+    <div class="st"><div class="st-n">&lt;2ms</div><div class="st-l">Avg Latency</div></div>
+    <div class="st"><div class="st-n">24/7</div><div class="st-l">Support</div></div>
+    <div class="st"><div class="st-n">10Gbps</div><div class="st-l">Network</div></div>
+  </div>
+</div>
+
+<div class="hline"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="reveal">
+    <div class="s-tag">What We Offer</div>
+    <h2 class="s-h">Built for Minecraft.<br>Built to Last.</h2>
+    <p class="s-p">Every plan runs on NVMe, has DDoS protection, and includes the Pterodactyl panel out of the box.</p>
+  </div>
+  <div class="feat-g stagger">
+    <div class="fc"><div class="fc-i">⚡</div><h3>NVMe SSD Storage</h3><p>Blazing fast NVMe on every plan. Zero bottlenecks, instant world loads.</p></div>
+    <div class="fc"><div class="fc-i">🎮</div><h3>Pterodactyl Panel</h3><p>Included free. One-click installs, full file manager, console access.</p></div>
+    <div class="fc"><div class="fc-i">🛡️</div><h3>DDoS Protection</h3><p>Enterprise-grade mitigation. Your server stays online no matter what.</p></div>
+    <div class="fc"><div class="fc-i">🌏</div><h3>Singapore Node</h3><p>Optimized for South Asia — low ping for PK, IN, and SEA players.</p></div>
+    <div class="fc"><div class="fc-i">📊</div><h3>Live Monitoring</h3><p>Real-time CPU, RAM, network graphs. Know your server's health always.</p></div>
+    <div class="fc"><div class="fc-i">🔄</div><h3>Instant Backups</h3><p>Daily automated backups. One-click restore. Your world is always safe.</p></div>
+  </div>
+</section>
+
+<div class="hline"></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="reveal">
+    <div class="s-tag" style="justify-content:center">Plans</div>
+    <h2 class="s-h" style="max-width:100%">Choose Your Power Level</h2>
+    <p class="s-p" style="margin:0 auto 32px">All plans include Pterodactyl panel, DDoS protection, NVMe storage, and 24/7 support.</p>
+  </div>
+
+  <div class="currency-toggle reveal">
+    <button class="cur-btn active" onclick="setCur('usd',this)">USD $</button>
+    <button class="cur-btn" onclick="setCur('pkr',this)">PKR ₨</button>
+    <button class="cur-btn" onclick="setCur('inr',this)">INR ₹</button>
+  </div>
+
+  <div class="plans-grid stagger">
+
+    <div class="plan dirt">
+      <span class="plan-emoji">🪨</span>
+      <div class="plan-name">Dirt</div>
+      <div class="plan-price">
+        <span class="cur" id="d-cur">$</span><span id="d-price">0.37</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="d-alt">₨104 · ₹35</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>100% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>2 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>10 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>DDoS Protection</div>
+        <div class="spec"><span class="spec-dot"></span>Pterodactyl Panel</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan stone">
+      <span class="plan-emoji">🪨</span>
+      <div class="plan-name">Stone</div>
+      <div class="plan-price">
+        <span class="cur" id="s-cur">$</span><span id="s-price">0.74</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="s-alt">₨207 · ₹69</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>200% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>4 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>20 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>DDoS Protection</div>
+        <div class="spec"><span class="spec-dot"></span>Pterodactyl Panel</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan iron">
+      <span class="plan-emoji">⚙️</span>
+      <div class="plan-name">Iron</div>
+      <div class="plan-price">
+        <span class="cur" id="i-cur">$</span><span id="i-price">1.49</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="i-alt">₨414 · ₹138</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>300% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>8 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>30 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>DDoS Protection</div>
+        <div class="spec"><span class="spec-dot"></span>Pterodactyl Panel</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan redstone featured">
+      <div class="hot-badge">Popular</div>
+      <span class="plan-emoji">🔴</span>
+      <div class="plan-name">Redstone</div>
+      <div class="plan-price">
+        <span class="cur" id="r-cur">$</span><span id="r-price">3.02</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="r-alt">₨840 · ₹276</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>400% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>16 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>40 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>DDoS Protection</div>
+        <div class="spec"><span class="spec-dot"></span>Priority Support</div>
+      </div>
+      <button class="plan-btn fill" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan gold">
+      <span class="plan-emoji">✨</span>
+      <div class="plan-name">Gold</div>
+      <div class="plan-price">
+        <span class="cur" id="g-cur">$</span><span id="g-price">6.12</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="g-alt">₨1701 · ₹552</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>450% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>32 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>40 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>DDoS Protection</div>
+        <div class="spec"><span class="spec-dot"></span>Priority Support</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan emerald">
+      <span class="plan-emoji">💎</span>
+      <div class="plan-name">Emerald</div>
+      <div class="plan-price">
+        <span class="cur" id="e-cur">$</span><span id="e-price">9.46</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="e-alt">₨2629 · ₹848</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>500% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>48 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>50 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>Advanced DDoS</div>
+        <div class="spec"><span class="spec-dot"></span>Dedicated Support</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+    <div class="plan netherite">
+      <span class="plan-emoji">🖤</span>
+      <div class="plan-name">Netherite</div>
+      <div class="plan-price">
+        <span class="cur" id="n-cur">$</span><span id="n-price">12.59</span>
+        <span class="per">/mo</span>
+      </div>
+      <div class="plan-alt" id="n-alt">₨3499 · ₹1144</div>
+      <div class="plan-div"></div>
+      <div class="plan-specs">
+        <div class="spec"><span class="spec-dot"></span>700% CPU</div>
+        <div class="spec"><span class="spec-dot"></span>64 GB RAM</div>
+        <div class="spec"><span class="spec-dot"></span>60 GB NVMe SSD</div>
+        <div class="spec"><span class="spec-dot"></span>Advanced DDoS</div>
+        <div class="spec"><span class="spec-dot"></span>Dedicated Support</div>
+      </div>
+      <button class="plan-btn outline" onclick="openModal()">Get Started</button>
+    </div>
+
+  </div>
+</section>
+
+<div class="hline"></div>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-g">
+    <div class="reveal-l">
+      <div class="s-tag">Why Quad Nodes</div>
+      <h2 class="s-h">Built Different.<br>Runs Better.</h2>
+      <div class="why-rows" style="margin-top:30px">
+        <div class="wr"><span class="wn">01</span><div><h4>No Overselling</h4><p>Every node is provisioned with headroom. Your server gets what you pay for, always.</p></div></div>
+        <div class="wr"><span class="wn">02</span><div><h4>Real Support</h4><p>Our Discord is active 24/7. Real humans, not bots. Fast response, every time.</p></div></div>
+        <div class="wr"><span class="wn">03</span><div><h4>Deploy in Minutes</h4><p>Order, deploy, play. Your Minecraft server is live in under 5 minutes guaranteed.</p></div></div>
+        <div class="wr"><span class="wn">04</span><div><h4>Honest Pricing</h4><p>What you see is what you pay. No hidden fees, no upsells, no drama.</p></div></div>
+      </div>
+    </div>
+    <div class="scard reveal-r">
+      <div class="utime">
+        <span class="ubig">99.9%</span>
+        <span class="ulbl">30-Day Uptime</span>
+      </div>
+      <div class="bars">
+        <div class="bar" style="height:78%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.00s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.04s"></div>
+        <div class="bar" style="height:88%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.08s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.12s"></div>
+        <div class="bar" style="height:82%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.16s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.20s"></div>
+        <div class="bar" style="height:96%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.24s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.28s"></div>
+        <div class="bar" style="height:90%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.32s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.36s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.40s"></div>
+        <div class="bar" style="height:95%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.44s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.48s"></div>
+        <div class="bar" style="height:86%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.52s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.56s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.60s"></div>
+        <div class="bar" style="height:93%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.64s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.68s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.72s"></div>
+        <div class="bar" style="height:100%;background:linear-gradient(to top,#00e676,#39ff88);animation-delay:.76s"></div>
+      </div>
+      <div class="nrow"><span class="nname">🇸🇬 Singapore</span><span class="nstat"><span class="gdot"></span>Online</span></div>
+      <div class="nrow"><span class="nname">🇵🇰 Pakistan</span><span class="nstat"><span class="gdot"></span>Online</span></div>
+      <div class="nrow"><span class="nname">🇮🇳 India</span><span class="nstat"><span class="gdot"></span>Online</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="hline"></div>
+
+<!-- DISCORD -->
+<section id="discord" class="dsec">
+  <div class="dico">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+  </div>
+  <h2>Join Our Community</h2>
+  <p>Get support, order plans, and stay updated.<br>500+ members and growing.</p>
+  <a href="https://discord.gg/Z93Ve6Gyhb" target="_blank" class="btn-disc">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
+    discord.gg/Z93Ve6Gyhb
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="flogo">Quad Nodes</span>
+  <ul class="flinks">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Plans</a></li>
+    <li><a href="https://discord.gg/Z93Ve6Gyhb" target="_blank">Discord</a></li>
+    <li><a href="#">ToS</a></li>
+  </ul>
+  <span class="fcopy">© 2025 Quad Nodes. All rights reserved.</span>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if(e.isIntersecting){
+      e.target.classList.add('in');
+      obs.unobserve(e.target);
+    }
+  });
+}, {threshold:0.07});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r,.stagger').forEach(el=>obs.observe(el));
+
+// Nav
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Modal
+function openModal(){
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+document.getElementById('modal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modal')) closeModal();
+});
+
+// Currency toggle
+const prices = {
+  d:{usd:'0.37',pkr:'104',inr:'35'},
+  s:{usd:'0.74',pkr:'207',inr:'69'},
+  i:{usd:'1.49',pkr:'414',inr:'138'},
+  r:{usd:'3.02',pkr:'840',inr:'276'},
+  g:{usd:'6.12',pkr:'1,701',inr:'552'},
+  e:{usd:'9.46',pkr:'2,629',inr:'848'},
+  n:{usd:'12.59',pkr:'3,499',inr:'1,144'}
+};
+const syms = {usd:'$',pkr:'₨',inr:'₹'};
+const alts = {
+  usd: (k)=>`₨${prices[k].pkr} · ₹${prices[k].inr}`,
+  pkr: (k)=>`$${prices[k].usd} · ₹${prices[k].inr}`,
+  inr: (k)=>`$${prices[k].usd} · ₨${prices[k].pkr}`
+};
+const keys = ['d','s','i','r','g','e','n'];
+
+function setCur(cur, btn){
+  document.querySelectorAll('.cur-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  keys.forEach(k=>{
+    document.getElementById(k+'-cur').textContent = syms[cur];
+    document.getElementById(k+'-price').textContent = prices[k][cur];
+    document.getElementById(k+'-alt').textContent = alts[cur](k);
+  });
+}
+</script>
+</body>
+</html>
